@@ -1257,7 +1257,7 @@ class _MenuPrincipalState extends State<MenuPrincipal> {
                           color: const Color(0xFFFFA726),
                         ),
                         _buildOpcion(
-                          'Lombricomposta Digital',
+                          'Lombricomposta',
                           'Cuida tu composta virtual',
                           '🌱',
                           () =>

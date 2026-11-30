@@ -32,7 +32,7 @@ void main() async {
   final recordatorioService = RecordatoriosService();
   await recordatorioService.init();
   await MonedasService().init();
-  
+
   final syncService = SyncService();
   await syncService.sincronizarAlIniciar();
 
@@ -53,7 +53,7 @@ class LombriaventuraApp extends StatelessWidget {
       title: 'Lombriaventura',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const SplashScreen(),
+      home: const SplashScreen(), //El splash es SIEMPRE el primero
     );
   }
 }

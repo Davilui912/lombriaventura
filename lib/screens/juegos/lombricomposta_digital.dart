@@ -117,7 +117,12 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
   void _toggleMusica() {
     setState(() {
       _musicaActivada = !_musicaActivada;
-      _musicaActivada ? _audioPlayer.resume() : _audioPlayer.pause();
+      if (_musicaActivada) {
+        _audioPlayer.resume();
+        _audioPlayer.setVolume(0.3);
+      } else {
+        _audioPlayer.pause();
+      }
     });
   }
 
@@ -290,7 +295,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
 
                   lombriz.estaComiendo = false;
 
-                  if (_humus >= 30 && _humedad > 40 && _humedad < 80 && _lombrices.length < 5) {
+                  if (_humus >= 30 && _humedad > 40 && _humedad < 80 && _lombrices.length < 10) {
                     _lombrices.add(Lombriz(x: lombriz.x + 20, y: lombriz.y + 20));
                   }
                 });
@@ -403,12 +408,14 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
     );
   }
 
+  //OPCIÓN A: Sin sonido de mosca
   void _atraparMosca(int index) {
     setState(() {
       _moscas.removeAt(index);
       _moscasAtrapadas++;
-      SoundService.instance.moscaAplastada();
-
+      
+      // ❌ ELIMINADO: SoundService.instance.moscaAplastada();
+      
       if (_moscasAtrapadas >= _maxMoscas || _moscas.isEmpty) {
         _moscas.clear();
         _moscasAtrapadas = 0;
@@ -501,7 +508,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🪱 Lombricomposta Realista'),
+        title: const Text('🪱Lombricomposta'),
         backgroundColor: AppTheme.verde,
         actions: [
           IconButton(
@@ -519,21 +526,6 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
         child: SafeArea(
           child: Column(
             children: [
-              if (_enPeligro)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  color: Colors.red.withValues(alpha: 0.8),
-                  child: Text(
-                    '⚠️ ¡Moscas atacando! ($_moscasAtrapadas/$_maxMoscas) - Lombriz en peligro: $_segundosPeligro s',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.all(12),
@@ -554,7 +546,6 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                         final double alturaLixiviado = alturaTotal * 0.25;
                         final double alturaHumus = alturaTotal * 0.75;
 
-                        // ✅ Calculamos las alturas reales asegurando que no sean negativas
                         final double alturaRealLixiviado = max(0.0, (alturaLixiviado * (_lixiviado / 100)).clamp(0.0, alturaLixiviado));
                         final double alturaRealHumus = max(0.0, (alturaHumus * (_humus / 100)).clamp(0.0, alturaHumus));
 
@@ -595,7 +586,6 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                                   children: [
                                     for (var hoja in _hojasEnHumus)
                                       Positioned(
-                                        // ✅ Usamos max para evitar límites negativos
                                         left: hoja.dx.clamp(0, max(0.0, constraints.maxWidth - 25)),
                                         top: hoja.dy.clamp(0, max(0.0, alturaRealHumus - 25)),
                                         child: const Text('🍂', style: TextStyle(fontSize: 22)),
@@ -606,6 +596,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                                   : const SizedBox.shrink(),
                             ),
 
+                            // COMIDAS
                             for (var comida in _comidas)
                               Positioned(
                                 key: ValueKey(comida.id),
@@ -622,6 +613,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                                 ),
                               ),
 
+                            // LOMBRICES
                             for (var lombriz in _lombrices)
                               Positioned(
                                 left: lombriz.x,
@@ -629,6 +621,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                                 child: const Text('🪱', style: TextStyle(fontSize: 36)),
                               ),
 
+                            // MOSCAS
                             for (int i = 0; i < _moscas.length; i++)
                               AnimatedPositioned(
                                 duration: const Duration(milliseconds: 300),
@@ -641,6 +634,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                                 ),
                               ),
 
+                            // GOTAS DE AGUA
                             for (var gota in _gotasAgua)
                               AnimatedPositioned(
                                 duration: const Duration(milliseconds: 500),
@@ -649,6 +643,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                                 child: const Text('💧', style: TextStyle(fontSize: 24)),
                               ),
 
+                            // HOJAS SECAS
                             for (var hoja in _hojasSecas)
                               AnimatedPositioned(
                                 duration: const Duration(milliseconds: 700),
@@ -657,6 +652,64 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                                 top: hoja.dy,
                                 child: const Text('🍂', style: TextStyle(fontSize: 24)),
                               ),
+
+                          //INDICADOR FLOTANTE DE MOSCAS (muy transparente, no tapa las moscas)
+                          if (_enPeligro)
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: IgnorePointer( // 👈 deja pasar los toques a las moscas de abajo
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.withValues(alpha: 0.25), // 👈 muy transparente
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(alpha: 0.5),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.warning,
+                                            color: Colors.white.withValues(alpha: 0.9),
+                                            size: 14,
+                                          ),
+                                          const SizedBox(width: 3),
+                                          Text(
+                                            'Matar moscas: $_moscasAtrapadas/$_maxMoscas',
+                                            style: TextStyle(
+                                              color: Colors.white.withValues(alpha: 0.95),
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 11,
+                                              shadows: const [
+                                                Shadow(color: Colors.black54, blurRadius: 2),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Text(
+                                        '⏱️ ${_segundosPeligro}s',
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.9),
+                                          fontSize: 10,
+                                          shadows: const [
+                                            Shadow(color: Colors.black54, blurRadius: 2),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ],
                         );
                       },
@@ -665,6 +718,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                 ),
               ),
 
+              // Barra de estadísticas inferior (sin cambios)
               Container(
                 padding: EdgeInsets.all(isSmallScreen ? 8 : 16),
                 decoration: BoxDecoration(

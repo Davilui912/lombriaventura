@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../config/theme.dart';
 import 'login_screen.dart';
-import '../services/actualizacion_service.dart'; 
+import 'onboarding_screen.dart'; 
+import '../services/actualizacion_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -34,22 +36,41 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // ✅ Verificar actualización después de 1.5 segundos (sin interrumpir la animación)
+    // Verificar actualización (si tienes el servicio)
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) {
         ActualizacionService().verificarActualizacion(context);
       }
     });
 
-    // Navegar al login después de 2.5 segundos
+    //Navegar después de 2.5 segundos
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
+        _navegarSegunOnboarding();
       }
     });
+  }
+
+  Future<void> _navegarSegunOnboarding() async {
+    final configBox = await Hive.openBox('configuracion');
+    final onboardingCompletado =
+        configBox.get('onboarding_completado', defaultValue: false);
+
+    if (!mounted) return;
+
+    if (onboardingCompletado) {
+      //Ya completó el onboarding → va al login
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
+    } else {
+      //Primera vez → va al onboarding
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+      );
+    }
   }
 
   @override
@@ -57,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.dispose();
     super.dispose();
   }
-
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -77,7 +98,7 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // ✅ Logo grande
+                  // Logo
                   Image.asset(
                     'assets/images/logo_lombriaventura.png',
                     width: 250,
@@ -110,7 +131,6 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                   const SizedBox(height: 20),
-                  // ✅ Indicador de carga
                   const CircularProgressIndicator(
                     color: Colors.white,
                     strokeWidth: 3,
