@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../config/theme.dart';
-import 'login_screen.dart';
+//import 'login_screen.dart';
 import 'menu_principal.dart';
 import '../utils/textos_constantes.dart';
 import '../services/api_service.dart';
@@ -126,7 +126,7 @@ Future<void> _registrarUsuario() async {
     await configBox.put('privacidad_aceptada', true);
     await configBox.put('login_exitoso', true);
 
-    print('  Usuario guardado en configuracion Hive: ${_usuarioController.text.trim()}');
+    debugPrint('Usuario guardado en configuracion Hive: ${_usuarioController.text.trim()}');
 
     //   1.5 Guardar en la lista de usuarios de Hive (para búsqueda en recuperación)
     final usuariosBox = await Hive.openBox('usuarios');
@@ -172,12 +172,12 @@ Future<void> _registrarUsuario() async {
     }
 
     await usuariosBox.put('lista', listaUsuarios);
-    print('  Usuario guardado en lista de Hive: ${_usuarioController.text.trim()}');
-    print('📋 Lista de usuarios en Hive: ${listaUsuarios.length} usuarios');
+    debugPrint('Usuario guardado en lista de Hive: ${_usuarioController.text.trim()}');
+    debugPrint('📋 Lista de usuarios en Hive: ${listaUsuarios.length} usuarios');
 
     //   2. Guardar en API (con pregunta y respuesta de seguridad)
     if (await syncService.tieneInternet()) {
-      print('🌐 Guardando usuario en API...');
+      debugPrint('🌐 Guardando usuario en API...');
       final result = await ApiService().crearUsuario(
         uid: uid,
         nombre: _nombreController.text.trim(),
@@ -191,7 +191,7 @@ Future<void> _registrarUsuario() async {
       );
 
       if (result.ok) {
-        print('  Usuario guardado en API');
+        debugPrint('Usuario guardado en API');
       } else {
         await syncService.guardarUsuarioPendiente({
           'uid': uid,
@@ -204,7 +204,7 @@ Future<void> _registrarUsuario() async {
           'ciudad': _ciudadController.text.trim(),
           'genero': null,
         });
-        print('💾 Usuario guardado en pendientes (API falló)');
+        debugPrint('💾 Usuario guardado en pendientes (API falló)');
       }
     } else {
       await syncService.guardarUsuarioPendiente({
@@ -218,7 +218,7 @@ Future<void> _registrarUsuario() async {
         'ciudad': _ciudadController.text.trim(),
         'genero': null,
       });
-      print('💾 Usuario guardado en pendientes (sin internet)');
+      debugPrint('💾 Usuario guardado en pendientes (sin internet)');
     }
 
     setState(() => _isLoading = false);
@@ -231,7 +231,7 @@ Future<void> _registrarUsuario() async {
       );
     }
   } catch (e) {
-    print('❌ Error en registro: $e');
+    debugPrint('❌ Error en registro: $e');
     setState(() {
       _errorMessage = 'Error al registrar: $e';
       _isLoading = false;
@@ -386,7 +386,7 @@ Future<void> _registrarUsuario() async {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DropdownButtonFormField<String>(
-                    value: _preguntaSeguridad,
+                    initialValue: _preguntaSeguridad,
                     hint: const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text('Selecciona una pregunta'),

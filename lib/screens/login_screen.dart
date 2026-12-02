@@ -6,7 +6,7 @@ import 'registro_screen.dart';
 import 'recuperar_password_screen.dart';
 import '../services/api_service.dart';
 import '../services/sync_service.dart';
-import '../services/auth_service.dart';
+//import '../services/auth_service.dart';
 import '../models/api_models.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -19,7 +19,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final AuthService _authService = AuthService();
+  //final AuthService _authService = AuthService();
   bool _isLoading = false;
   bool _obscurePassword = true;
   String? _errorMessage;
@@ -44,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await _descargarDatosIniciales();
 
     } catch (e) {
-      print('❌ Error en verificación inicial: $e');
+      debugPrint('❌ Error en verificación inicial: $e');
     }
   }
 
@@ -54,18 +54,18 @@ class _LoginScreenState extends State<LoginScreen> {
       final syncService = SyncService();
 
       if (!await syncService.tieneInternet()) {
-        print('🌐 Sin internet, usando datos locales');
+        debugPrint('🌐 Sin internet, usando datos locales');
         return;
       }
 
-      print('🌐 Descargando datos iniciales (silencioso)...');
+      debugPrint('🌐 Descargando datos iniciales (silencioso)...');
 
       //   1. Descargar usuarios
       final usuariosResult = await ApiService().obtenerTodosUsuarios();
       if (usuariosResult.ok && usuariosResult.data != null) {
         final usuariosBox = await Hive.openBox('usuarios');
         await usuariosBox.put('lista', usuariosResult.data!.map((u) => u.toJson()).toList());
-        print('  Usuarios descargados: ${usuariosResult.data!.length}');
+        debugPrint('Usuarios descargados: ${usuariosResult.data!.length}');
       }
 
       //   2. Descargar otros datos (diario, ventas, logros, etc.)
@@ -76,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (diarioResult.ok && diarioResult.data != null) {
           final diarioBox = await Hive.openBox('diario');
           await diarioBox.put('lista', diarioResult.data!.map((e) => e.toJson()).toList());
-          print('  Diario descargado: ${diarioResult.data!.length}');
+          debugPrint('Diario descargado: ${diarioResult.data!.length}');
         }
       }
 
@@ -85,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (ventasResult.ok && ventasResult.data != null) {
         final ventasBox = await Hive.openBox('historial_ventas');
         await ventasBox.put('lista', ventasResult.data!.map((v) => v.toJson()).toList());
-        print('  Ventas descargadas: ${ventasResult.data!.length}');
+        debugPrint('Ventas descargadas: ${ventasResult.data!.length}');
       }
 
       //   4. Descargar logros
@@ -93,12 +93,11 @@ class _LoginScreenState extends State<LoginScreen> {
       if (logrosResult.ok && logrosResult.data != null) {
         final logrosBox = await Hive.openBox('logros');
         await logrosBox.put('lista', logrosResult.data!.map((l) => l.toJson()).toList());
-        print('  Logros descargados: ${logrosResult.data!.length}');
+        debugPrint('Logros descargados: ${logrosResult.data!.length}');
       }
-
-      print('  Descarga silenciosa completada');
+      debugPrint('Descarga silenciosa completada');
     } catch (e) {
-      print('❌ Error en descarga silenciosa: $e');
+      debugPrint('❌ Error en descarga silenciosa: $e');
     }
   }
 
@@ -122,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final nombreUsuario = _usernameController.text.trim();
       final passwordIngresada = _passwordController.text.trim();
 
-      print('🔍 Buscando usuario: $nombreUsuario');
+      debugPrint('🔍 Buscando usuario: $nombreUsuario');
 
       //   BUSCAR EN HIVE PRIMERO (datos descargados)
       final usuariosBox = await Hive.openBox('usuarios');
@@ -139,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (usuarioEncontrado != null) {
         final passwordGuardada = box.get('usuario_password');
         if (passwordGuardada == passwordIngresada || usuarioEncontrado.password == passwordIngresada) {
-          print('  Login exitoso desde datos locales');
+          debugPrint('Login exitoso desde datos locales');
           await box.put('usuario_uid', usuarioEncontrado.uid);
           await box.put('usuario_actual', usuarioEncontrado.nombreUsuario);
           await box.put('usuario_nombre', usuarioEncontrado.nombre);
@@ -159,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
       //   Si no está en Hive, buscar en API (online)
       final syncService = SyncService();
       if (await syncService.tieneInternet()) {
-        print('🌐 Buscando usuario en API por nombre: $nombreUsuario');
+        debugPrint('🌐 Buscando usuario en API por nombre: $nombreUsuario');
 
         try {
           final result = await ApiService().loginUsuario(
@@ -169,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
           if (result.ok && result.data != null) {
             final usuario = result.data!;
-            print('  Usuario encontrado en API: ${usuario.nombreUsuario}');
+            debugPrint('Usuario encontrado en API: ${usuario.nombreUsuario}');
 
             await box.put('usuario_uid', usuario.uid);
             await box.put('usuario_actual', usuario.nombreUsuario);
@@ -193,7 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
             return;
           }
         } catch (e) {
-          print('⚠️ Error buscando por nombre: $e');
+          debugPrint('⚠️ Error buscando por nombre: $e');
           setState(() {
             _errorMessage = 'Error al conectar con el servidor';
             _isLoading = false;
@@ -208,7 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
     } catch (e) {
-      print('❌ Error en login: $e');
+      debugPrint('❌ Error en login: $e');
       setState(() {
         _errorMessage = 'Error al iniciar sesión: $e';
         _isLoading = false;

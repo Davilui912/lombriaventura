@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:audioplayers/audioplayers.dart';
 import '/secrets.dart';
+import 'package:flutter/foundation.dart';
 
 class TTSService {
   static final TTSService _instance = TTSService._internal();
@@ -33,8 +34,7 @@ class TTSService {
       //   Crear un nuevo AudioPlayer cada vez
       _player = AudioPlayer();    
       _isSpeaking = true;
-
-      print('🔊 Enviando texto a Google TTS (es-MX / Archenar): $textoLimpio');
+      debugPrint('🔊 Enviando texto a Google TTS (es-MX / Archenar): $textoLimpio');
 
       final response = await http.post(
         Uri.parse('https://texttospeech.googleapis.com/v1/text:synthesize?key=$_apiKey'),
@@ -54,8 +54,8 @@ class TTSService {
       );
 
       if (response.statusCode != 200) {
-        print('❌ Status Code: ${response.statusCode}');
-        print('❌ Error completo: ${response.body}');
+        debugPrint('❌ Status Code: ${response.statusCode}');
+        debugPrint('❌ Error completo: ${response.body}');
         _isSpeaking = false;
         _player?.dispose();
         _player = null;
@@ -72,7 +72,7 @@ class TTSService {
       _player!.onPlayerStateChanged.listen((state) {
         if (state == PlayerState.stopped || state == PlayerState.completed) {
           _isSpeaking = false;
-          print('🔊 TTS finalizado: $state');
+          debugPrint('🔊 TTS finalizado: $state');
           _player?.dispose();
           _player = null;
         }
@@ -80,7 +80,7 @@ class TTSService {
 
       return true;
     } catch (e) {
-      print('❌ Error en TTS: $e');
+      debugPrint('❌ Error en TTS: $e');
       _isSpeaking = false;
       _player?.dispose();
       _player = null;
@@ -96,7 +96,7 @@ class TTSService {
         _player = null;
       }
     } catch (e) {
-      print('❌ Error al detener: $e');
+      debugPrint('❌ Error al detener: $e');
     }
     _isSpeaking = false;
   }

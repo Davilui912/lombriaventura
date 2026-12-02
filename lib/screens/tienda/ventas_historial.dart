@@ -40,7 +40,7 @@ class _VentasHistorialScreenState extends State<VentasHistorialScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Error cargando historial: $e');
+      debugPrint('Error cargando historial: $e');
       setState(() {
         _historial = [];
         _totalGanado = 0;

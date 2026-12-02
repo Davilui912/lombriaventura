@@ -67,6 +67,9 @@ class _AdminScreenState extends State<AdminScreen> {
       await logrosBox.clear();
       await accesoriosBox.clear();
 
+        //Guardia: el widget podría haberse desmontado
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Datos reiniciados'), backgroundColor: Colors.orange),
       );

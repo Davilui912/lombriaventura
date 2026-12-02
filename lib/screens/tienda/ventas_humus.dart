@@ -12,7 +12,6 @@ class VentasHumusScreen extends StatefulWidget {
 class _VentasHumusScreenState extends State<VentasHumusScreen> {
   final MonedasService _monedasService = MonedasService();
   int _cantidad = 1;
-  int _monedas = 0;
 
   @override
   void initState() {
@@ -23,7 +22,6 @@ class _VentasHumusScreenState extends State<VentasHumusScreen> {
   Future<void> _cargarMonedas() async {
     await _monedasService.init();
     setState(() {
-      _monedas = _monedasService.obtenerMonedas();
     });
   }
 

@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart'; 
 
 /// Servicio de audio para feedback sonoro.
 /// Usa una sola instancia en toda la app (singleton).
@@ -20,8 +21,7 @@ class SoundService {
       await _player.stop(); // detiene cualquier sonido previo
       await _player.play(AssetSource('sounds/$archivo'));
     } catch (e) {
-      // Si falla el audio no debe romper la app
-      print('SoundService error: $e');
+      debugPrint('SoundService error: $e');
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 class MonedasService {
   // 1. Convertimos la clase en un Singleton para que sea única en toda la app
@@ -34,6 +35,7 @@ class MonedasService {
   
   Future<void> ganarPorActividad(String actividad) async {
     int cantidad = 0;
+    // ignore: unused_local_variable
     String descripcion = '';
     
     switch (actividad) {
@@ -93,7 +95,7 @@ class MonedasService {
 
     // Guardamos la nueva lista estructurada
     await _historialBox.put('lista', historial);
-    print('  Venta guardada y persistida en disco: $descripcion - $cantidad');
+    debugPrint('Venta guardada y persistida en disco: $descripcion - $cantidad');
   }
   
   List<Map<String, dynamic>> obtenerHistorialVentas() {

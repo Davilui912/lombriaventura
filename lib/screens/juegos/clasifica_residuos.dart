@@ -25,7 +25,6 @@ class _ClasificaResiduosScreenState extends State<ClasificaResiduosScreen> {
 
   int _aciertos = 0;
   int _errores = 0;
-  int _ronda = 0;
   int _segundosRestantes = _tiempoLimite;
   bool _juegoTerminado = false;
   bool _juegoGanado = false;
@@ -73,7 +72,7 @@ class _ClasificaResiduosScreenState extends State<ClasificaResiduosScreen> {
       await _audioPlayer.play(AssetSource('audio/fondo_clasifica.mp3')); //  Ruta
       await _audioPlayer.setVolume(0.3);
     } catch (e) {
-      print('Error al cargar la música de clasifica: $e');
+      debugPrint('Error al cargar la música de clasifica: $e');
     }
   }
 
@@ -95,7 +94,6 @@ class _ClasificaResiduosScreenState extends State<ClasificaResiduosScreen> {
     setState(() {
       _aciertos = 0;
       _errores = 0;
-      _ronda = 0;
       _segundosRestantes = _tiempoLimite;
       _juegoTerminado = false;
       _juegoGanado = false;
@@ -126,7 +124,6 @@ class _ClasificaResiduosScreenState extends State<ClasificaResiduosScreen> {
   void _iniciarRonda() {
     setState(() {
       _residuosPendientes = List.from(_residuos)..shuffle();
-      _ronda++;
     });
   }
 
@@ -174,7 +171,7 @@ class _ClasificaResiduosScreenState extends State<ClasificaResiduosScreen> {
           LogrosService().desbloquearInsignia('clasificador');
         }
         _mensaje =
-            '✅ ¡Correcto! ${residuo['emoji']} va ${contenedorComposta ? "en la composta" : "en la basura"}';
+            '¡Correcto! ${residuo['emoji']} va ${contenedorComposta ? "en la composta" : "en la basura"}';
         _residuosPendientes.remove(residuo);
       });
 

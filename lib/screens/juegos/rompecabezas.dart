@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+//import 'package:hive_flutter/hive_flutter.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../config/theme.dart';
 import '../../services/logros_service.dart';
@@ -66,7 +66,7 @@ class _RompecabezasScreenState extends State<RompecabezasScreen> {
       await _audioPlayer.play(AssetSource('audio/fondo_rompecabezas.mp3'));
       await _audioPlayer.setVolume(0.3); // Volumen bajo para no ensordecer
     } catch (e) {
-      print('Error al cargar la música del rompecabezas: $e');
+      debugPrint('Error al cargar la música del rompecabezas: $e');
     }
   }
 

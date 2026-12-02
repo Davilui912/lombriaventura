@@ -4,10 +4,10 @@ import '../services/api_service.dart';
 import '../services/sound_service.dart';
 
 /// Estado global del usuario autenticado.
-/// Úsalo con Provider o con Consumer<UsuarioProvider> en tus widgets.
+/// Úsalo con Provider o con Consumer UsuarioProvider en tus widgets.
 ///
 /// Ejemplo de acceso:
-///   final provider = context.read<UsuarioProvider>();
+///   final provider = context.read UsuarioProvider ();
 ///   await provider.cargarPerfil(uid);
 class UsuarioProvider extends ChangeNotifier {
   final ApiService _api = ApiService();
@@ -98,21 +98,18 @@ class UsuarioProvider extends ChangeNotifier {
     return result.error;
   }
 
-  Future<String?> completarReto(int retoId) async {
+  Future<String?> completarReto(String retoId) async {
     final result = await _api.completarReto(retoId);
     if (result.ok) {
-      // Reemplaza el reto actualizado en la lista local
       _retos = _retos.map((r) => r.id == retoId ? result.data! : r).toList();
       notifyListeners();
-
-      await SoundService.instance.retoCompletado(); // feedback sonoro
-
+      await SoundService.instance.retoCompletado();
       return null;
     }
     return result.error;
   }
 
-  Future<String?> marcarRecordatorioVisto(int id) async {
+  Future<String?> marcarRecordatorioVisto(String id) async {
     final result = await _api.marcarRecordatorioVisto(id);
     if (result.ok) {
       _recordatorios =

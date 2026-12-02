@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 class MusicaFondoService {
   static final MusicaFondoService _instance = MusicaFondoService._internal();
@@ -8,7 +9,7 @@ class MusicaFondoService {
   final AudioPlayer _player = AudioPlayer();
   bool _isPlaying = false;
   String? _cancionActual;
-  bool _esTransicion = false; // 🛡️ Bandera para evitar llamadas simultáneas
+  bool _esTransicion = false; //Bandera para evitar llamadas simultáneas
 
   Future<void> iniciar(String rutaAudio) async {
     // Si ya está sonando exactamente esta canción, no hacemos nada
@@ -38,10 +39,9 @@ class MusicaFondoService {
       
       await _player.setVolume(0.7);
       _isPlaying = true;
-      
-      print('🎵 Reproduciendo música correctamente: $rutaAudio');
+      debugPrint('🎵 Reproduciendo música correctamente: $rutaAudio');
     } catch (e) {
-      print('❌ Error al cambiar/reproducir música: $e');
+      debugPrint('Error al cambiar/reproducir música: $e');
       _isPlaying = false;
       _cancionActual = null;
     } finally {
@@ -57,7 +57,7 @@ class MusicaFondoService {
       _cancionActual = null;
       await _player.stop();
     } catch (e) {
-      print('❌ Error al detener la música: $e');
+      debugPrint('Error al detener la música: $e');
     }
   }
 

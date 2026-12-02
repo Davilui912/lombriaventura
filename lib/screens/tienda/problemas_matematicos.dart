@@ -44,7 +44,6 @@ class _ProblemasMatematicosScreenState
   String _mensajeFeedback = '';
   Color _colorFeedback = AppTheme.verde;
   int _monedasActuales = 0;
-  bool _isCorrect = false;
 
   final List<ProblemaMatematico> _todosLosProblemas = [];
 
@@ -67,7 +66,7 @@ class _ProblemasMatematicosScreenState
     try {
       await MonedasService().init();
     } catch (e) {
-      print('❌ Error inicializando MonedasService: $e');
+      debugPrint('❌ Error inicializando MonedasService: $e');
     }
   }
 
@@ -78,7 +77,7 @@ class _ProblemasMatematicosScreenState
         _monedasActuales = monedas;
       });
     } catch (e) {
-      print('Error cargando monedas: $e');
+      debugPrint('Error cargando monedas: $e');
     }
   }
 
@@ -122,7 +121,7 @@ class _ProblemasMatematicosScreenState
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppTheme.verde.withOpacity(0.1),
+                color: AppTheme.verde.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.calculate, color: AppTheme.verde, size: 40),
@@ -599,7 +598,6 @@ class _ProblemasMatematicosScreenState
       _monedasGanadas = 0;
       _mostrarResultado = false;
       _problemaRespondido = false;
-      _isCorrect = false;
     });
   }
 
@@ -617,7 +615,6 @@ class _ProblemasMatematicosScreenState
 
     setState(() {
       _problemaRespondido = true;
-      _isCorrect = esCorrecto;
       if (esCorrecto) {
         _puntaje++;
         _monedasGanadas += problema.monedasGanadas;
@@ -656,7 +653,7 @@ class _ProblemasMatematicosScreenState
         await _cargarMonedasActuales();
         _actividadService.registrarActividad();
       } catch (e) {
-        print('Error guardando monedas: $e');
+        debugPrint('Error guardando monedas: $e');
       }
     }
   }
@@ -668,7 +665,6 @@ class _ProblemasMatematicosScreenState
       _monedasGanadas = 0;
       _mostrarResultado = false;
       _problemaRespondido = false;
-      _isCorrect = false;
     });
   }
 
@@ -697,7 +693,7 @@ class _ProblemasMatematicosScreenState
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: AppTheme.blanco.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -754,7 +750,7 @@ class _ProblemasMatematicosScreenState
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color.fromARGB(255, 255, 254, 254).withOpacity(0.15),
+                          color: const Color.fromARGB(255, 255, 254, 254).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -790,7 +786,7 @@ class _ProblemasMatematicosScreenState
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
+                        color: AppTheme.negro.withValues(alpha: 0.2),
                         blurRadius: 16,
                         offset: const Offset(0, 4),
                       ),
@@ -816,7 +812,7 @@ class _ProblemasMatematicosScreenState
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.white.withOpacity(0.2),
+            color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -871,7 +867,7 @@ class _ProblemasMatematicosScreenState
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: colorNivel.withOpacity(0.1),
+                      color: colorNivel.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -916,7 +912,7 @@ class _ProblemasMatematicosScreenState
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: colorNivel.withOpacity(0.08),
+              color: colorNivel.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
@@ -1022,9 +1018,9 @@ class _ProblemasMatematicosScreenState
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: _colorFeedback.withOpacity(0.08),
+                color: _colorFeedback.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: _colorFeedback.withOpacity(0.2)),
+                border: Border.all(color: _colorFeedback.withValues(alpha: 0.2)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1094,7 +1090,7 @@ class _ProblemasMatematicosScreenState
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: colorFinal.withOpacity(0.1),
+              color: colorFinal.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(iconoFinal, size: 56, color: colorFinal),
@@ -1114,9 +1110,9 @@ class _ProblemasMatematicosScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             decoration: BoxDecoration(
-              color: colorFinal.withOpacity(0.08),
+              color: colorFinal.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: colorFinal.withOpacity(0.2)),
+              border: Border.all(color: colorFinal.withValues(alpha: 0.2)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1133,7 +1129,7 @@ class _ProblemasMatematicosScreenState
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
-                    color: colorFinal.withOpacity(0.1),
+                    color: colorFinal.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -1152,9 +1148,9 @@ class _ProblemasMatematicosScreenState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.amber.withOpacity(0.1),
+              color: Colors.amber.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.amber.withOpacity(0.2)),
+              border: Border.all(color: Colors.amber.withValues(alpha: 0.2)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

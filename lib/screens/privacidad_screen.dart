@@ -12,7 +12,6 @@ class PrivacidadScreen extends StatefulWidget {
 
 class _PrivacidadScreenState extends State<PrivacidadScreen> {
   bool _aceptado = false;
-  final bool _mostrarTextoCompleto = false;
 
   @override
   void initState() {
@@ -94,7 +93,7 @@ class _PrivacidadScreenState extends State<PrivacidadScreen> {
                     '• Nombre de usuario\n'
                     '• Edad\n'
                     '• Ciudad de residencia\n'
-                    '• Género (Lola/Lalo)\n'
+                    '• Género (lombi)\n'
                     '• Respuesta de seguridad (para recuperar cuenta)',
                     style: TextStyle(fontSize: 14),
                   ),

@@ -35,7 +35,7 @@ class _HistorialChatScreenState extends State<HistorialChatScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Error cargando: $e');
+      debugPrint('Error cargando: $e');
       setState(() => _isLoading = false);
     }
   }

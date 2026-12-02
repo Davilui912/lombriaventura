@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'config.dart';
 
 class GroqService {
@@ -34,7 +35,8 @@ class GroqService {
   
   Future<bool> _tieneInternet() async {
     final connectivityResult = await Connectivity().checkConnectivity();
-    return connectivityResult != ConnectivityResult.none;
+    //checkConnectivity() devuelve List<ConnectivityResult>
+    return !connectivityResult.contains(ConnectivityResult.none);
   }
   
   Future<String> preguntarALola(String pregunta) async {
@@ -59,7 +61,7 @@ class GroqService {
       }
       return _respuestaOffline(pregunta);
     } catch (e) {
-      print('Error en Groq: $e');
+      debugPrint('Error en Groq: $e');
       return _respuestaOffline(pregunta);
     }
   }
@@ -101,7 +103,7 @@ INSTRUCCIONES:
       final respuesta = data['choices'][0]['message']['content'].trim();
       return respuesta.isNotEmpty ? respuesta : _respuestaOffline(pregunta);
     } else {
-      print('Error Groq: ${response.statusCode} - ${response.body}');
+      debugPrint('Error Groq: ${response.statusCode} - ${response.body}');
       return _respuestaOffline(pregunta);
     }
   }

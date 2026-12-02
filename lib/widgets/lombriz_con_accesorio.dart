@@ -81,7 +81,7 @@ class LombrizConAccesorio extends StatelessWidget {
                   width: size,
                   height: size,
                   decoration: BoxDecoration(
-                    color: AppTheme.verde.withOpacity(0.2),
+                    color: AppTheme.verde.withValues(alpha: 0.2), 
                     shape: BoxShape.circle,
                   ),
                   child: Icon(

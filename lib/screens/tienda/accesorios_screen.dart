@@ -98,7 +98,7 @@ class _AccesoriosScreenState extends State<AccesoriosScreen> {
       _cargarAccesorios();
 
     } catch (e) {
-      print('Error cargando datos: $e');
+      debugPrint('Error cargando datos: $e');
     }
 
     setState(() => _isLoading = false);
@@ -207,7 +207,6 @@ class _AccesoriosScreenState extends State<AccesoriosScreen> {
   Widget _buildPersonajeConAccesorios() {
     final equipados = _accesoriosService.obtenerEquipados(_personaje);
 
-    //   Si estamos en modo prueba, mostrar el accesorio en prueba
     String? gorra = equipados['gorra'];
     String? lentes = equipados['lentes'];
     String? collar = equipados['collar'];
@@ -217,18 +216,18 @@ class _AccesoriosScreenState extends State<AccesoriosScreen> {
       final id = _accesorioEnPrueba!.id;
       if (id.startsWith('gorra')) {
         gorra = id;
-        sombrero = null; // Excluir sombrero si se prueba una gorra
+        sombrero = null;
       } else if (id.startsWith('lentes')) {
         lentes = id;
       } else if (id.startsWith('collar')) {
         collar = id;
       } else if (id.startsWith('sombrero')) {
         sombrero = id;
-        gorra = null; // Excluir gorra si se prueba un sombrero
+        gorra = null;
       }
     }
 
-    return Container(
+    return SizedBox( 
       height: 180,
       width: 180,
       child: Stack(
@@ -412,11 +411,17 @@ class _AccesoriosScreenState extends State<AccesoriosScreen> {
     final equipados = _accesoriosService.obtenerEquipados(_personaje);
 
     String categoria;
-    if (accesorio.id.startsWith('gorra')) categoria = 'gorra';
-    else if (accesorio.id.startsWith('lentes')) categoria = 'lentes';
-    else if (accesorio.id.startsWith('collar')) categoria = 'collar';
-    else if (accesorio.id.startsWith('sombrero')) categoria = 'sombrero';
-    else return;
+    if (accesorio.id.startsWith('gorra')) {
+      categoria = 'gorra';
+    } else if (accesorio.id.startsWith('lentes')) {
+      categoria = 'lentes';
+    } else if (accesorio.id.startsWith('collar')) {
+      categoria = 'collar';
+    } else if (accesorio.id.startsWith('sombrero')) {
+      categoria = 'sombrero';
+    } else {
+      return;
+    }
 
     if (equipados[categoria] == accesorio.id) {
       await _accesoriosService.equiparAccesorio(
@@ -452,10 +457,11 @@ class _AccesoriosScreenState extends State<AccesoriosScreen> {
     if (categoria == 'gorra') {
       nuevaGorra = accesorio.id;
       nuevaSombrero = null;
-    }
-    else if (categoria == 'lentes') nuevaLentes = accesorio.id;
-    else if (categoria == 'collar') nuevaCollar = accesorio.id;
-    else if (categoria == 'sombrero') {
+    } else if (categoria == 'lentes') {
+      nuevaLentes = accesorio.id;
+    } else if (categoria == 'collar') {
+      nuevaCollar = accesorio.id;
+    } else if (categoria == 'sombrero') {
       nuevaSombrero = accesorio.id;
       nuevaGorra = null;
     }
@@ -526,7 +532,7 @@ class _AccesoriosScreenState extends State<AccesoriosScreen> {
             margin: const EdgeInsets.only(right: 12),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -596,14 +602,14 @@ class _AccesoriosScreenState extends State<AccesoriosScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.92),
+                color: Colors.white.withValues(alpha: 0.92),
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(20),
                   bottomRight: Radius.circular(20),
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 8,
                   ),
                 ],
@@ -688,7 +694,7 @@ class _AccesoriosScreenState extends State<AccesoriosScreen> {
           BoxShadow(
             color: enPrueba
                 ? Colors.amber.withValues(alpha: 0.2)
-                : Colors.black.withOpacity(0.05),
+                : Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),

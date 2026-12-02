@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../config/theme.dart';
 import 'login_screen.dart';
 
+
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -161,7 +162,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     await configBox.put('perfil_reto', _respuestas['reto']);
 
     // Debug: confirmar que se guardó
-    print('Onboarding completado y guardado en Hive');
+    debugPrint('Onboarding completado y guardado en Hive');
 
     if (mounted) {
       Navigator.pushReplacement(

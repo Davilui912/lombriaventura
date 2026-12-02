@@ -6,10 +6,10 @@ class LogrosService {
   // Lista de todas las insignias del juego
   final List<Map<String, dynamic>> _todasLasInsignias = [
     {
-      'id': 'chat_lola',
+      'id': 'chat_lombi',
       'nombre': 'Amigo Lombriz',
       'emoji': '🪱',
-      'descripcion': 'Habla con Lola en el chat',
+      'descripcion': 'Habla con lombi en el chat',
       'categoria': 'Social',
     },
     {
@@ -37,7 +37,7 @@ class LogrosService {
       'id': 'alimentador',
       'nombre': 'Alimentador',
       'emoji': '🍎',
-      'descripcion': 'Alimenta bien a Lola',
+      'descripcion': 'Alimenta bien a lombi',
       'categoria': 'Juegos',
     },
     {

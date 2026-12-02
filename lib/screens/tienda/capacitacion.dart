@@ -21,7 +21,7 @@ class _CapacitacionScreenState extends State<CapacitacionScreen> {
   final TextEditingController _invitadoPorController = TextEditingController();
   
   List<Map<String, dynamic>> _capacitados = [];
-  int _totalGanado = 0;
+ // int _totalGanado = 0;
   int _monedas = 0;
 
   @override
@@ -60,9 +60,9 @@ class _CapacitacionScreenState extends State<CapacitacionScreen> {
       setState(() {
         _capacitados = listaConvertida;
       });
-      print('📊 Capacitados cargados: ${_capacitados.length}');
+      debugPrint('📊 Capacitados cargados: ${_capacitados.length}');
     } catch (e) {
-      print('❌ Error cargando capacitados: $e');
+      debugPrint('❌ Error cargando capacitados: $e');
       setState(() {
         _capacitados = [];
       });
@@ -70,7 +70,7 @@ class _CapacitacionScreenState extends State<CapacitacionScreen> {
   }
 
   void _calcularTotalGanado() {
-    _totalGanado = _capacitados.length * 50;
+   // _totalGanado = _capacitados.length * 50;
   }
 
   Future<void> _guardarCapacitado() async {
@@ -129,7 +129,7 @@ class _CapacitacionScreenState extends State<CapacitacionScreen> {
       
       //   Guardar lista actualizada
       await box.put('capacitados', lista);
-      print('  Capacitado guardado: ${nuevoCapacitado['nombre']}');
+      debugPrint('Capacitado guardado: ${nuevoCapacitado['nombre']}');
 
       //   3. Dar monedas
       await _monedasService.agregarMonedas(50);
@@ -149,6 +149,7 @@ class _CapacitacionScreenState extends State<CapacitacionScreen> {
         _monedas = _monedasService.obtenerMonedas();
         _calcularTotalGanado();
       });
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -157,7 +158,7 @@ class _CapacitacionScreenState extends State<CapacitacionScreen> {
         ),
       );
     } catch (e) {
-      print('❌ Error al guardar capacitado: $e');
+      debugPrint('❌ Error al guardar capacitado: $e');
       _mostrarError('Error al guardar. Intenta de nuevo.');
     }
   }
@@ -205,7 +206,7 @@ class _CapacitacionScreenState extends State<CapacitacionScreen> {
                 children: [
                   const Icon(
                     Icons.monetization_on,
-                    color: const Color(0xFFB8860B),
+                    color: Color(0xFFB8860B),
                     size: 18,
                   ),
                   const SizedBox(width: 4),

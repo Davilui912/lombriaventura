@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import 'package:uuid/uuid.dart';
+import 'package:flutter/foundation.dart';
 import '../models/entrada_diario.dart';
 
 class DiarioService {
@@ -29,7 +30,7 @@ class DiarioService {
         return await _guardarFotoLocal(foto);
       }
     } catch (e) {
-      print('Error al tomar foto: $e');
+      debugPrint('Error al tomar foto: $e');
     }
     return null;
   }
@@ -45,7 +46,7 @@ class DiarioService {
         return await _guardarFotoLocal(foto);
       }
     } catch (e) {
-      print('Error al seleccionar foto: $e');
+      debugPrint('Error al seleccionar foto: $e');
     }
     return null;
   }

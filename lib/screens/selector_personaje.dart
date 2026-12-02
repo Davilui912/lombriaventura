@@ -18,6 +18,8 @@ class _SelectorPersonajeState extends State<SelectorPersonaje> {
       // Guardar la selección en Hive
       final box = await Hive.openBox('configuracion');
       await box.put('personaje', _personajeSeleccionado);
+
+      if (!mounted) return;
       
       // Navegar al splash screen
       Navigator.pushReplacement(
@@ -55,7 +57,7 @@ class _SelectorPersonajeState extends State<SelectorPersonaje> {
                 ),
                 const SizedBox(height: 40),
                 const Text(
-                  '¿Quieres ser Lola o Lalo?',
+                  '¿lombi',
                   style: TextStyle(
                     fontFamily: 'Fredoka',
                     fontSize: 24,
@@ -67,13 +69,13 @@ class _SelectorPersonajeState extends State<SelectorPersonaje> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _buildPersonajeCard(
-                      nombre: 'Lola',
-                      imagen: 'lola_base.png',
+                      nombre: 'lombi',
+                      imagen: 'lombriz_base.png',
                       color: AppTheme.verde,
-                      seleccionado: _personajeSeleccionado == 'Lola',
+                      seleccionado: _personajeSeleccionado == 'lombi',
                       onTap: () {
                         setState(() {
-                          _personajeSeleccionado = 'Lola';
+                          _personajeSeleccionado = 'lombi';
                         });
                       },
                     ),

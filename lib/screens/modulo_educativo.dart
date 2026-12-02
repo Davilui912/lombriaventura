@@ -45,7 +45,7 @@ class _ModuloEducativoScreenState extends State<ModuloEducativoScreen> {
           _videoController!.setLooping(true);
           _videoController!.play();
         }).catchError((error) {
-          print('Error al cargar video: $error');
+          debugPrint('Error al cargar video: $error');
         });
     }
   }

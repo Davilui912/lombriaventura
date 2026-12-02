@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+//import 'package:hive_flutter/hive_flutter.dart';
 import '../config/theme.dart';
 import '../services/groq_service.dart';
 import '../services/conversacion_service.dart';
-import '../services/accesorios_service.dart';
-import '../services/tts_service.dart'; 
+import '../services/tts_service.dart';
 import '../models/conversacion.dart';
 import 'historial_chat_screen.dart';
 
@@ -21,52 +20,32 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final GroqService _iaService = GroqService();
-  final TTSService _ttsService = TTSService(); //   NUEVO: Google Cloud TTS
+  final TTSService _ttsService = TTSService();
   final SpeechToText _speechToText = SpeechToText();
-  
+
   List<Map<String, String>> _mensajes = [];
   bool _isLoading = false;
   bool _isListening = false;
   bool _isSpeaking = false;
   bool _vozAutomatica = true;
-  
+
   String? _conversacionActualId;
   String _conversacionTitulo = '';
 
   late ConversacionService _convService;
-  String _personaje = 'Lola';
-  Map<String, String?> _accesoriosEquipados = {};
-  
+
   @override
   void initState() {
     super.initState();
-    _cargarPersonaje();
     _initServices();
-    _cargarAccesorios();
     _initSpeech();
     _cargarConversacion();
-  }
-
-  Future<void> _cargarPersonaje() async {
-    final box = await Hive.openBox('configuracion');
-    final personaje = box.get('personaje', defaultValue: 'Lola');
-    setState(() {
-      _personaje = personaje;
-    });
   }
 
   Future<void> _initServices() async {
     _convService = await ConversacionService.getInstance();
   }
-  
-  Future<void> _cargarAccesorios() async {
-    final accesoriosService = AccesoriosService();
-    await accesoriosService.init();
-    setState(() {
-      _accesoriosEquipados = accesoriosService.obtenerEquipados(_personaje);
-    });
-  }
-  
+
   Future<void> _cargarConversacion() async {
     if (widget.conversacionId != null) {
       final conversacion = await _convService.obtenerPorId(widget.conversacionId!);
@@ -82,47 +61,46 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
     }
     _agregarMensajeBienvenida();
   }
-  
+
   void _agregarMensajeBienvenida() {
     _mensajes = [{
-      'role': 'lola',
-      'content': '¡Hola, Lombrikid! 🪱 Soy la lombriz sabia.\n\nPregúntame sobre lombrices, composta y cómo cuidar el planeta. ¡Estoy aquí para ayudarte! 🌱✨\n\n🔊 Puedes activar o desactivar mi voz con el botón de la esquina.',
+      'role': 'lombi',
+      'content': '¡Hola, Lombrikid! 🪱 Soy Lombi, tu lombriz sabia.\n\nPregúntame sobre lombrices, composta y cómo cuidar el planeta. ¡Estoy aquí para ayudarte! 🌱✨\n\n🔊 Puedes activar o desactivar mi voz con el botón de la esquina.',
     }];
     _conversacionActualId = null;
     _conversacionTitulo = '';
   }
-    
+
   Future<void> _guardarConversacion() async {
     try {
       if (_mensajes.isEmpty) return;
       if (_mensajes.length <= 1) return;
-      
+
       final id = _conversacionActualId ?? DateTime.now().millisecondsSinceEpoch.toString();
       final titulo = _conversacionTitulo.isEmpty && _mensajes.length > 1
           ? _convService.generarTitulo(_mensajes[1]['content'] ?? 'Nueva conversación')
           : _conversacionTitulo;
-      
+
       final conversacion = Conversacion(
         id: id,
         titulo: titulo,
         fecha: DateTime.now(),
         mensajes: List.from(_mensajes),
       );
-      
+
       await _convService.guardarConversacion(conversacion);
-      
+
       _conversacionActualId ??= id;
       if (_conversacionTitulo.isEmpty && _mensajes.length > 1) {
         _conversacionTitulo = titulo;
       }
     } catch (e) {
-      print('Error guardando conversación: $e');
+      debugPrint('Error guardando conversación: $e');
     }
   }
 
   // ==================== TTS CON GOOGLE CLOUD ====================
 
-  ///   Limpia el texto de emojis y caracteres especiales
   String _limpiarTextoParaTTS(String texto) {
     final regex = RegExp(
       r'[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s.,;:!?¡¿0-9]',
@@ -134,7 +112,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
     textoLimpio = textoLimpio.replaceAll(RegExp(r'\s+'), ' ');
     textoLimpio = textoLimpio.replaceAll(RegExp(r'[*_#~]'), '');
     textoLimpio = textoLimpio.replaceAll(RegExp(r'https?://[^\s]+'), '');
-    
+
     return textoLimpio.trim();
   }
 
@@ -143,7 +121,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
   Future<void> _initSpeech() async {
     await _speechToText.initialize();
   }
-  
+
   void _scrollToBottom() {
     Future.delayed(const Duration(milliseconds: 100), () {
       if (_scrollController.hasClients) {
@@ -155,111 +133,105 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
       }
     });
   }
-  
+
   Future<void> _enviarMensaje({String? preguntaTexto}) async {
     final pregunta = preguntaTexto ?? _controller.text.trim();
     if (pregunta.isEmpty) return;
-    
-    //   Si está hablando, detener
+
     if (_isSpeaking) {
       await _detenerLectura();
     }
-    
+
     setState(() {
       _mensajes.add({'role': 'user', 'content': pregunta});
       _controller.clear();
       _isLoading = true;
     });
     _scrollToBottom();
-    
+
     String respuesta = '';
     try {
       respuesta = await _iaService.preguntarALola(pregunta);
     } catch (e) {
-      print('Error al obtener respuesta: $e');
+      debugPrint('Error al obtener respuesta: $e');
       respuesta = '';
     }
-    
+
     if (respuesta.isNotEmpty) {
       setState(() {
-        _mensajes.add({'role': 'lola', 'content': respuesta});
+        _mensajes.add({'role': 'lombi', 'content': respuesta});
       });
     } else {
       setState(() {
         _mensajes.add({
-          'role': 'lola',
+          'role': 'lombi',
           'content': 'Lo siento, no pude procesar tu pregunta. ¿Puedes intentar de nuevo? 🪱'
         });
       });
     }
-    
+
     setState(() {
       _isLoading = false;
     });
     _scrollToBottom();
-    
+
     _guardarConversacion().catchError((e) {
-      print('Error guardando: $e');
+      debugPrint('Error guardando: $e');
     });
-    
-    //   Esperar un momento antes de leer
+
     if (_vozAutomatica && respuesta.isNotEmpty) {
       await Future.delayed(const Duration(milliseconds: 300));
       await _leerRespuesta(respuesta);
     }
   }
-  
+
   Future<void> _leerRespuesta(String texto) async {
-    //   Si ya está hablando, detener primero
     if (_isSpeaking) {
       await _ttsService.stop();
       setState(() => _isSpeaking = false);
       await Future.delayed(const Duration(milliseconds: 200));
     }
-    
-    //   Limpiar el texto antes de leerlo
+
     final textoLimpio = _limpiarTextoParaTTS(texto);
-    
+
     if (textoLimpio.isEmpty) {
-      print('⚠️ Texto vacío después de limpiar, no se lee');
+      debugPrint('⚠️ Texto vacío después de limpiar, no se lee');
       return;
     }
-    
-    print('🔊 Texto original: $texto');
-    print('🔊 Texto limpiado: $textoLimpio');
-    
+    debugPrint('🔊 Texto original: $texto');
+    debugPrint('🔊 Texto limpiado: $textoLimpio');
+
     setState(() => _isSpeaking = true);
-    
+
     try {
-      //   Usar Google Cloud TTS
       final exito = await _ttsService.speak(textoLimpio);
       if (!exito) {
         setState(() => _isSpeaking = false);
-        print('⚠️ Error al generar voz con Google Cloud TTS');
+        debugPrint('⚠️ Error al generar voz con Google Cloud TTS');
       }
     } catch (e) {
-      print('❌ Error al hablar: $e');
+      debugPrint('❌ Error al hablar: $e');
       setState(() => _isSpeaking = false);
     }
   }
-  
+
   Future<void> _detenerLectura() async {
     try {
       await _ttsService.stop();
       setState(() => _isSpeaking = false);
-      print('🔇 Lectura detenida');
+      debugPrint('🔇 Lectura detenida');
     } catch (e) {
-      print('❌ Error al detener: $e');
+      debugPrint('❌ Error al detener: $e');
     }
   }
-  
+
   Future<void> _escucharPregunta() async {
     if (_isListening) {
       _speechToText.stop();
       setState(() => _isListening = false);
       return;
     }
-    
+
     bool available = await _speechToText.initialize();
     if (available) {
       setState(() => _isListening = true);
@@ -273,12 +245,15 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
             _enviarMensaje(preguntaTexto: result.recognizedWords);
           }
         },
-        listenFor: const Duration(seconds: 10),
-        localeId: 'es-MX',
+        listenOptions: SpeechListenOptions(
+          listenFor: const Duration(seconds: 10),
+          localeId: 'es-MX',
+        ),
+
       );
     }
   }
-  
+
   void _nuevaConversacion() {
     setState(() {
       _mensajes = [];
@@ -287,7 +262,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
       _agregarMensajeBienvenida();
     });
   }
-  
+
   void _verHistorial() async {
     final result = await Navigator.push(
       context,
@@ -297,7 +272,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
       _cargarConversacionPorId(result);
     }
   }
-  
+
   Future<void> _cargarConversacionPorId(String id) async {
     final conversacion = await _convService.obtenerPorId(id);
     if (conversacion != null) {
@@ -314,7 +289,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
   void dispose() {
     _controller.dispose();
     _scrollController.dispose();
-    _ttsService.dispose(); //   Liberar recursos de TTS
+    _ttsService.dispose();
     _speechToText.stop();
     super.dispose();
   }
@@ -322,7 +297,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
   @override
   Widget build(BuildContext context) {
     final preguntasRestantes = _iaService.preguntasRestantesHoy;
-    
+
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -343,7 +318,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
@@ -404,11 +379,11 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.92),
+                    color: Colors.white.withValues(alpha: 0.92),
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
+                        color: Colors.black.withValues(alpha: 0.1),
                         blurRadius: 10,
                         offset: const Offset(0, 5),
                       ),
@@ -437,7 +412,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
       ),
     );
   }
-  
+
   Widget _buildMensaje(String texto, {required bool esUsuario}) {
     return Align(
       alignment: esUsuario ? Alignment.centerRight : Alignment.centerLeft,
@@ -454,7 +429,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),
@@ -502,7 +477,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
       ),
     );
   }
-  
+
   Widget _buildLoadingIndicator() {
     return const Align(
       alignment: Alignment.centerLeft,
@@ -522,7 +497,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
       ),
     );
   }
-  
+
   Widget _buildInputArea() {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -530,7 +505,7 @@ class _ChatIAScreenState extends State<ChatIAScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, -2),
           ),

@@ -52,7 +52,7 @@ class _RetosScreenState extends State<RetosScreen> {
       }
       return false;
     } catch (e) {
-      print('Error al tomar foto: $e');
+      debugPrint('Error al tomar foto: $e');
       return false;
     }
   }
@@ -233,6 +233,9 @@ class _RetosScreenState extends State<RetosScreen> {
                           recordatorioService.programarRecordatorioLixiviado();
                         }
 
+                        
+                        if (!context.mounted) return;
+
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('🎉 ¡Reto completado!'),
@@ -341,6 +344,7 @@ class _RetosScreenState extends State<RetosScreen> {
                     Navigator.pop(ctx);
                     await _retosService.completarReto(reto.id);
                     _cargarRetos();
+                    if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('🎉 ¡Reto de humus completado!'),
@@ -442,6 +446,7 @@ class _RetosScreenState extends State<RetosScreen> {
                     Navigator.pop(ctx);
                     await _retosService.completarReto(reto.id);
                     _cargarRetos();
+                    if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('🎉 ¡Reto de lixiviado completado!'),

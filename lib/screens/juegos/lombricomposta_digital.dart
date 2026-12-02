@@ -59,8 +59,6 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
   int _humus = 0;
   int _lixiviado = 0;
   int _humedad = 50;
-  int _materialSeco = 0;
-  int _residuosTotales = 0;
   int _contadorCiclos = 0;
 
   int _humusTotal = 0;
@@ -68,7 +66,6 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
 
   bool _juegoTerminado = false;
   int _moscasAtrapadas = 0;
-  static const int _metaMoscas = 15;
 
   int _moscasGeneradas = 0;
   static const int _maxMoscas = 15;
@@ -110,7 +107,7 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
       await _audioPlayer.play(AssetSource('audio/California.mp3'));
       await _audioPlayer.setVolume(0.3);
     } catch (e) {
-      print('Error al cargar música: $e');
+      debugPrint('Error al cargar música: $e');
     }
   }
 
@@ -147,8 +144,6 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
       _humus = 0;
       _lixiviado = 0;
       _humedad = 50;
-      _materialSeco = 0;
-      _residuosTotales = 0;
       _contadorCiclos = 0;
       _humusTotal = 0;
       _lixiviadoTotal = 0;
@@ -283,7 +278,6 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
                 setState(() {
                   _comidas.removeWhere((c) => c.id == idObjetivo);
                   _humus = (_humus + 2).clamp(0, 100);
-                  _residuosTotales++;
 
                   if (_humus % 5 == 0) {
                     int cantidadHojas = 8 + _random.nextInt(5);
@@ -447,7 +441,6 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
   void _anadirMaterialSeco() {
     if (_juegoTerminado) return;
     setState(() {
-      _materialSeco++;
       _humedad = (_humedad - 5).clamp(0, 100);
       _hojasSecas.add(Offset(_random.nextDouble() * _tableroAncho, 0));
     });
@@ -501,6 +494,8 @@ class _LombricompostaDigitalScreenState extends State<LombricompostaDigitalScree
     }
   }
 
+
+  /*h*/
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;

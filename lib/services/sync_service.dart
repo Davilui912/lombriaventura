@@ -1,6 +1,7 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'api_service.dart';
+import 'package:flutter/foundation.dart';
 
 class SyncService {
   static final SyncService _instance = SyncService._internal();
@@ -11,16 +12,17 @@ class SyncService {
 
   Future<bool> tieneInternet() async {
     final result = await _connectivity.checkConnectivity();
-    return result != ConnectivityResult.none;
+    //result es List<ConnectivityResult>
+    return !result.contains(ConnectivityResult.none);
   }
 
   // ========== SINCRONIZACIÓN AL INICIAR ==========
 
   Future<void> sincronizarAlIniciar() async {
-    print('🔄 Iniciando sincronización al iniciar la app...');
+    debugPrint('🔄 Iniciando sincronización al iniciar la app...');
 
     if (!await tieneInternet()) {
-      print('🌐 Sin internet, usando datos locales');
+      debugPrint('🌐 Sin internet, usando datos locales');
       return;
     }
 
@@ -31,9 +33,9 @@ class SyncService {
       await _descargarLogros();
       await _descargarRetos();
       await _descargarRecordatorios();
-      print('  Sincronización al iniciar completada');
+      debugPrint('Sincronización al iniciar completada');
     } catch (e) {
-      print('❌ Error en sincronización al iniciar: $e');
+      debugPrint('❌ Error en sincronización al iniciar: $e');
     }
   }
 
@@ -45,10 +47,10 @@ class SyncService {
       if (result.ok && result.data != null) {
         final box = await Hive.openBox('usuarios');
         await box.put('lista', result.data!.map((u) => u.toJson()).toList());
-        print('  Usuarios descargados: ${result.data!.length}');
+        debugPrint('Usuarios descargados: ${result.data!.length}');
       }
     } catch (e) {
-      print('❌ Error descargando usuarios: $e');
+      debugPrint('❌ Error descargando usuarios: $e');
     }
   }
 
@@ -61,11 +63,11 @@ class SyncService {
         if (result.ok && result.data != null) {
           final diarioBox = await Hive.openBox('diario');
           await diarioBox.put('lista', result.data!.map((e) => e.toJson()).toList());
-          print('  Diario descargado: ${result.data!.length} entradas');
+          debugPrint('  Diario descargado: ${result.data!.length} entradas');
         }
       }
     } catch (e) {
-      print('❌ Error descargando diario: $e');
+      debugPrint('❌ Error descargando diario: $e');
     }
   }
 
@@ -75,10 +77,10 @@ class SyncService {
       if (result.ok && result.data != null) {
         final box = await Hive.openBox('historial_ventas');
         await box.put('lista', result.data!.map((v) => v.toJson()).toList());
-        print('  Ventas descargadas: ${result.data!.length}');
+        debugPrint('Ventas descargadas: ${result.data!.length}');
       }
     } catch (e) {
-      print('❌ Error descargando ventas: $e');
+      debugPrint('❌ Error descargando ventas: $e');
     }
   }
 
@@ -88,10 +90,10 @@ class SyncService {
       if (result.ok && result.data != null) {
         final box = await Hive.openBox('logros');
         await box.put('lista', result.data!.map((l) => l.toJson()).toList());
-        print('  Logros descargados: ${result.data!.length}');
+        debugPrint('Logros descargados: ${result.data!.length}');
       }
     } catch (e) {
-      print('❌ Error descargando logros: $e');
+      debugPrint('❌ Error descargando logros: $e');
     }
   }
 
@@ -101,10 +103,10 @@ class SyncService {
       if (result.ok && result.data != null) {
         final box = await Hive.openBox('retos');
         await box.put('lista', result.data!.map((r) => r.toJson()).toList());
-        print('  Retos descargados: ${result.data!.length}');
+        debugPrint('Retos descargados: ${result.data!.length}');
       }
     } catch (e) {
-      print('❌ Error descargando retos: $e');
+      debugPrint('❌ Error descargando retos: $e');
     }
   }
 
@@ -114,10 +116,10 @@ class SyncService {
       if (result.ok && result.data != null) {
         final box = await Hive.openBox('recordatorios');
         await box.put('lista', result.data!.map((r) => r.toJson()).toList());
-        print('  Recordatorios descargados: ${result.data!.length}');
+        debugPrint('Recordatorios descargados: ${result.data!.length}');
       }
     } catch (e) {
-      print('❌ Error descargando recordatorios: $e');
+      debugPrint('❌ Error descargando recordatorios: $e');
     }
   }
 
@@ -125,10 +127,10 @@ class SyncService {
 
   Future<void> sincronizar() async {
     if (!await tieneInternet()) {
-      print('🌐 Sin internet, no se puede sincronizar');
+      debugPrint('🌐 Sin internet, no se puede sincronizar');
       return;
     }
-    print('🔄 Iniciando sincronización...');
+    debugPrint('🔄 Iniciando sincronización...');
     await _sincronizarUsuarios();
     await _sincronizarDiario();
     await _sincronizarVentas();
@@ -136,7 +138,7 @@ class SyncService {
     await _sincronizarLogros();
     await _sincronizarRetos();
     await _sincronizarRecordatorios();
-    print('  Sincronización completada');
+    debugPrint('Sincronización completada');
   }
 
   //   CORREGIDO: incluye preguntaSeguridad y respuestaSeguridad
@@ -160,10 +162,10 @@ class SyncService {
         if (result.ok) {
           pendientes.remove(usuario);
           await box.put('usuarios', pendientes);
-          print('  Usuario ${usuario['nombreUsuario']} sincronizado');
+          debugPrint('Usuario ${usuario['nombreUsuario']} sincronizado');
         }
       } catch (e) {
-        print('❌ Error sincronizando usuario: $e');
+        debugPrint('❌ Error sincronizando usuario: $e');
       }
     }
   }
@@ -186,10 +188,10 @@ class SyncService {
         if (result.ok) {
           pendientes.remove(entrada);
           await box.put('diario', pendientes);
-          print('  Entrada de diario sincronizada');
+          debugPrint('Entrada de diario sincronizada');
         }
       } catch (e) {
-        print('❌ Error sincronizando diario: $e');
+        debugPrint('❌ Error sincronizando diario: $e');
       }
     }
   }
@@ -211,10 +213,10 @@ class SyncService {
         if (result.ok) {
           pendientes.remove(venta);
           await box.put('ventas', pendientes);
-          print('  Venta sincronizada');
+          debugPrint('Venta sincronizada');
         }
       } catch (e) {
-        print('❌ Error sincronizando venta: $e');
+        debugPrint('❌ Error sincronizando venta: $e');
       }
     }
   }
@@ -224,7 +226,7 @@ class SyncService {
     final pendientes = box.get('cambios_password', defaultValue: <Map<String, dynamic>>[]);
     pendientes.add(cambio);
     await box.put('cambios_password', pendientes);
-    print('💾 Cambio de contraseña guardado en pendientes');
+    debugPrint('💾 Cambio de contraseña guardado en pendientes');
   }
 
   Future<void> _sincronizarCambiosPassword() async {
@@ -233,12 +235,12 @@ class SyncService {
     if (pendientes.isEmpty) return;
     for (var cambio in pendientes) {
       try {
-        print('💾 Cambio de contraseña para ${cambio['uid']} (solo Hive)');
+        debugPrint('💾 Cambio de contraseña para ${cambio['uid']} (solo Hive)');
         pendientes.remove(cambio);
         await box.put('cambios_password', pendientes);
-        print('  Cambio de contraseña procesado');
+        debugPrint('Cambio de contraseña procesado');
       } catch (e) {
-        print('❌ Error sincronizando cambio de contraseña: $e');
+        debugPrint('❌ Error sincronizando cambio de contraseña: $e');
       }
     }
   }
@@ -248,7 +250,7 @@ class SyncService {
     final pendientes = box.get('logros', defaultValue: <Map<String, dynamic>>[]);
     pendientes.add(logro);
     await box.put('logros', pendientes);
-    print('💾 Logro guardado en pendientes');
+    debugPrint('💾 Logro guardado en pendientes');
   }
 
   Future<void> _sincronizarLogros() async {
@@ -266,10 +268,10 @@ class SyncService {
         if (result.ok) {
           pendientes.remove(logro);
           await box.put('logros', pendientes);
-          print('  Logro sincronizado');
+          debugPrint('Logro sincronizado');
         }
       } catch (e) {
-        print('❌ Error sincronizando logro: $e');
+        debugPrint('❌ Error sincronizando logro: $e');
       }
     }
   }
@@ -279,7 +281,7 @@ class SyncService {
     final pendientes = box.get('retos', defaultValue: <Map<String, dynamic>>[]);
     pendientes.add(reto);
     await box.put('retos', pendientes);
-    print('💾 Reto guardado en pendientes');
+    debugPrint('💾 Reto guardado en pendientes');
   }
 
   Future<void> _sincronizarRetos() async {
@@ -297,10 +299,10 @@ class SyncService {
         if (result.ok) {
           pendientes.remove(reto);
           await box.put('retos', pendientes);
-          print('  Reto sincronizado');
+          debugPrint('Reto sincronizado');
         }
       } catch (e) {
-        print('❌ Error sincronizando reto: $e');
+        debugPrint('❌ Error sincronizando reto: $e');
       }
     }
   }
@@ -310,7 +312,7 @@ class SyncService {
     final pendientes = box.get('recordatorios', defaultValue: <Map<String, dynamic>>[]);
     pendientes.add(recordatorio);
     await box.put('recordatorios', pendientes);
-    print('💾 Recordatorio guardado en pendientes');
+    debugPrint('💾 Recordatorio guardado en pendientes');
   }
 
   Future<void> _sincronizarRecordatorios() async {
@@ -327,10 +329,10 @@ class SyncService {
         if (result.ok) {
           pendientes.remove(recordatorio);
           await box.put('recordatorios', pendientes);
-          print('  Recordatorio sincronizado');
+          debugPrint('Recordatorio sincronizado');
         }
       } catch (e) {
-        print('❌ Error sincronizando recordatorio: $e');
+        debugPrint('❌ Error sincronizando recordatorio: $e');
       }
     }
   }
@@ -351,7 +353,7 @@ class SyncService {
       'genero': usuario['genero'],
     });
     await box.put('usuarios', pendientes);
-    print('💾 Usuario guardado localmente (pendiente de sincronizar)');
+    debugPrint('💾 Usuario guardado localmente (pendiente de sincronizar)');
   }
 
   Future<void> guardarDiarioPendiente(Map<String, dynamic> entrada) async {
@@ -359,7 +361,7 @@ class SyncService {
     final pendientes = box.get('diario', defaultValue: <Map<String, dynamic>>[]);
     pendientes.add(entrada);
     await box.put('diario', pendientes);
-    print('💾 Entrada de diario guardada localmente (pendiente de sincronizar)');
+    debugPrint('💾 Entrada de diario guardada localmente (pendiente de sincronizar)');
   }
 
   Future<void> guardarVentaPendiente(Map<String, dynamic> venta) async {
@@ -367,6 +369,6 @@ class SyncService {
     final pendientes = box.get('ventas', defaultValue: <Map<String, dynamic>>[]);
     pendientes.add(venta);
     await box.put('ventas', pendientes);
-    print('💾 Venta guardada localmente (pendiente de sincronizar)');
+    debugPrint('💾 Venta guardada localmente (pendiente de sincronizar)');
   }
 }

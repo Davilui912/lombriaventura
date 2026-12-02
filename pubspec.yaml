@@ -1,6 +1,6 @@
 name: lombriaventura
 description: App educativa infantil de lombricomposta
-version: 1.0.0+6
+version: 1.0.1+2
 
 environment:
   sdk: ^3.5.0
@@ -62,6 +62,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^5.0.0
   flutter_launcher_icons: ^0.13.1
+  path_provider_platform_interface: ^2.1.2
 
 flutter_launcher_icons:
   android: true

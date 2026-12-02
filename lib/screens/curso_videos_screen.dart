@@ -355,7 +355,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
           });
         }
       }).catchError((e) {
-        print('Error al cargar video: $e');
+        debugPrint('Error al cargar video: $e');
       });
   }
 

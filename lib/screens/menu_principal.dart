@@ -41,7 +41,7 @@ class MenuPrincipal extends StatefulWidget {
 class _MenuPrincipalState extends State<MenuPrincipal> {
   final ActividadService _actividadService = ActividadService();
   final AudioPlayer _audioMenu = AudioPlayer();
-  bool _musicaMenuActivada = true;
+  final bool _musicaMenuActivada = true;
 
   int _categoriaAbierta = -1;
   int _contadorToques = 0;
@@ -82,11 +82,11 @@ class _MenuPrincipalState extends State<MenuPrincipal> {
       await _audioMenu.play(AssetSource('audio/fondo_menu.mp3'));
       await _audioMenu.setVolume(0.2); // Un poco más bajo que en juegos
     } catch (e) {
-      print('Error al cargar la música del menú: $e');
+      debugPrint('Error al cargar la música del menú: $e');
     }
   }
 
-  void _toggleMusicaMenu() {
+ /* void _toggleMusicaMenu() {
     setState(() {
       _musicaMenuActivada = !_musicaMenuActivada;
       if (_musicaMenuActivada) {
@@ -97,7 +97,7 @@ class _MenuPrincipalState extends State<MenuPrincipal> {
         _audioMenu.pause();
       }
     });
-  }
+  }*/
 
   Future<void> _inicializarRecordatorios() async {
     final retosService = RetosService();
@@ -167,6 +167,7 @@ class _MenuPrincipalState extends State<MenuPrincipal> {
 
   Future<void> _irAPantalla(Widget pantalla) async {
     await _audioMenu.pause();
+    if (!mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => pantalla),
@@ -1288,7 +1289,7 @@ class _MenuPrincipalState extends State<MenuPrincipal> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
+                      color: AppTheme.negro.withValues(alpha: 0.2),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -1338,7 +1339,7 @@ class _MenuPrincipalState extends State<MenuPrincipal> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.4),
+                              color: const Color.fromARGB(255, 0, 0, 0).withValues(alpha: 0.4),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(

@@ -66,7 +66,7 @@ class RecordatoriosService {
 
   // Obtener recordatorios pendientes para hoy
   List<Map<String, dynamic>> obtenerPendientes() {
-    final hoy = DateTime.now().toIso8601String().split('T')[0];
+    //final hoy = DateTime.now().toIso8601String().split('T')[0];
     List<Map<String, dynamic>> pendientes = [];
 
     for (var recordatorio in _recordatoriosBase) {

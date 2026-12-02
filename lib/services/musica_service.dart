@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 class MusicaService {
   static final MusicaService _instance = MusicaService._internal();
@@ -15,7 +16,7 @@ class MusicaService {
       _player.setReleaseMode(ReleaseMode.loop);
       _isPlaying = true;
     } catch (e) {
-      print('Error al reproducir música: $e');
+      debugPrint('Error al reproducior el sónido');
     }
   }
 

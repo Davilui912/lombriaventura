@@ -54,7 +54,7 @@ class _MemoramaScreenState extends State<MemoramaScreen> {
   bool _bloqueado = false;
   bool _juegoTerminado = false;
   bool _juegoGanado = false;
-  bool _monedasOtorgadas = false;
+ // bool _monedasOtorgadas = false;
 
   @override
   void initState() {
@@ -77,7 +77,7 @@ class _MemoramaScreenState extends State<MemoramaScreen> {
       await _audioPlayer.play(AssetSource('audio/fondo_memorama.mp3')); //  Ruta
       await _audioPlayer.setVolume(0.3);
     } catch (e) {
-      print('Error al cargar la música del memorama: $e');
+      debugPrint('Error al cargar la música del memorama: $e');
     }
   }
 
@@ -128,12 +128,12 @@ class _MemoramaScreenState extends State<MemoramaScreen> {
       _bloqueado = false;
       _juegoTerminado = false;
       _juegoGanado = false;
-      _monedasOtorgadas = false;
+    //  _monedasOtorgadas = false;
     });
   }
 
   Future<void> _otorgarMonedas() async {
-    _monedasOtorgadas = true;
+   // _monedasOtorgadas = true;
     final monedasService = MonedasService();
     await monedasService.init();
     await monedasService.agregarMonedas(3);

@@ -46,7 +46,7 @@ class _AlimentaLombrizCayendoScreenState extends State<AlimentaLombrizCayendoScr
   bool _victoria = false;
   bool _botonesDialogoHabilitados = false;
 
-  List<ComidaCayendo> _comidasEnPantalla = [];
+  final List<ComidaCayendo> _comidasEnPantalla = [];
   Timer? _gravedadTimer;
   Timer? _spawnTimer;
   final double _radioColision = 55.0;
@@ -264,29 +264,35 @@ class _AlimentaLombrizCayendoScreenState extends State<AlimentaLombrizCayendoScr
     );
   }
 
-  Future<bool> _onWillPop() async {
-    if (!_juegoIniciado || _gameOver) {
-      _musica.detener();
-      return true;
-    }
-    
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('⚠️ ¿Salir del juego?'),
-        content: const Text('Perderás tu progreso. ¿Estás seguro?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), style: ElevatedButton.styleFrom(backgroundColor: Colors.red), child: const Text('Salir')),
-        ],
-      ),
-    );
-    
-    if (result == true) {
-      _musica.detener(); // Detenemos música si confirma salida
-    }
-    return result ?? false;
+Future<void> _confirmarSalida() async {
+  // Si no hay juego activo o ya terminó, salir directo
+  if (!_juegoIniciado || _gameOver) {
+    _musica.detener();
+    if (mounted) Navigator.pop(context);
+    return;
   }
+
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('⚠️ ¿Salir del juego?'),
+      content: const Text('Perderás tu progreso. ¿Estás seguro?'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+          child: const Text('Salir'),
+        ),
+      ],
+    ),
+  );
+
+  if (result == true) {
+    _musica.detener();
+    if (mounted) Navigator.pop(context);
+  }
+}
 
   @override
   void dispose() {
@@ -313,15 +319,21 @@ class _AlimentaLombrizCayendoScreenState extends State<AlimentaLombrizCayendoScr
 
   @override
   Widget build(BuildContext context) {
-    if (_cargandoPersonaje) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_cargandoPersonaje) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
-    return WillPopScope(
-      onWillPop: _onWillPop,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _confirmarSalida();
+      },
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppTheme.verde,
-          leading: BackButton(onPressed: () async {
-            if (await _onWillPop()) Navigator.pop(context);
+          leading: BackButton(onPressed: () {
+            _confirmarSalida();
           }),
           title: Text('${_config.emoji} ${_config.nombre}', style: const TextStyle(fontSize: 16)),
         ),
@@ -330,51 +342,67 @@ class _AlimentaLombrizCayendoScreenState extends State<AlimentaLombrizCayendoScr
             image: DecorationImage(image: AssetImage('assets/images/fondo.png'), fit: BoxFit.cover),
           ),
           child: _mostrandoInstrucciones
-          ? Center(
-              child: Card(
-                margin: const EdgeInsets.all(20),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('📖 Instrucciones', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 15),
-                      const Text('1. Arrastra a la lombriz para atrapar la comida.\n2. ¡Cuidado con los aparatos electrónicos que caen!\n3. Alcanza los puntos para ganar.', textAlign: TextAlign.center),
-                      const SizedBox(height: 20),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppTheme.verde, padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15)),
-                        onPressed: _iniciarJuego,
-                        child: const Text('▶️ JUGAR', style: TextStyle(fontSize: 18, color: Colors.white)),
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            )
-          : Stack(
-              children: [
-                if (_juegoIniciado) Positioned(
-                  left: _lombrizX, top: MediaQuery.of(context).size.height * 0.70,
-                  child: GestureDetector(
-                    onPanUpdate: _moverLombriz,
-                    child: LombrizConAccesorio(size: 100, accesorioId: _accesorioEquipado),
-                  ),
-                ),
-                ..._comidasEnPantalla.where((c) => c.activa).map((comida) => Positioned(
-                  left: comida.x, top: comida.y,
-                  child: _construirComida(comida.data['emoji']), // Usamos el widget con el fondo blanco
-                )),
-                Positioned(
-                  top: 20, right: 20,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), 
-                    child: Text('Puntos: ${_puntuacion.toInt()} / ${_config.puntosParaGanar}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              ? Center(
+                  child: Card(
+                    margin: const EdgeInsets.all(20),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('📖 Instrucciones', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 15),
+                          const Text(
+                            '1. Arrastra a la lombriz para atrapar la comida.\n2. ¡Cuidado con los aparatos electrónicos que caen!\n3. Alcanza los puntos para ganar.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 20),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.verde,
+                              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                            ),
+                            onPressed: _iniciarJuego,
+                            child: const Text('▶️ JUGAR', style: TextStyle(fontSize: 18, color: Colors.white)),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 )
-              ],
-            ),
+              : Stack(
+                  children: [
+                    if (_juegoIniciado)
+                      Positioned(
+                        left: _lombrizX,
+                        top: MediaQuery.of(context).size.height * 0.70,
+                        child: GestureDetector(
+                          onPanUpdate: _moverLombriz,
+                          child: LombrizConAccesorio(size: 100, accesorioId: _accesorioEquipado),
+                        ),
+                      ),
+                    ..._comidasEnPantalla.where((c) => c.activa).map((comida) => Positioned(
+                          left: comida.x,
+                          top: comida.y,
+                          child: _construirComida(comida.data['emoji']),
+                        )),
+                    Positioned(
+                      top: 20,
+                      right: 20,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          'Puntos: ${_puntuacion.toInt()} / ${_config.puntosParaGanar}',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

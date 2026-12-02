@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/api_models.dart';
 import 'api_config.dart';
+import 'package:flutter/foundation.dart';
 
 class ApiResult<T> {
   final T? data;
@@ -58,9 +59,9 @@ class ApiService {
     String? genero,
   }) async {
     try {
-      print('📤 Enviando a /usuarios:');
-      print('  uid: $uid');
-      print('  nombreUsuario: $nombreUsuario');
+      debugPrint('📤 Enviando a /usuarios:');
+      debugPrint('uid: $uid');
+      debugPrint('nombreUsuario: $nombreUsuario');
       
       final res = await http
           .post(
@@ -80,12 +81,12 @@ class ApiService {
           )
           .timeout(_timeout);
       
-      print('📥 Respuesta de API: ${res.statusCode}');
-      print('📥 Body: ${res.body}');
+      debugPrint('📥 Respuesta de API: ${res.statusCode}');
+      debugPrint('📥 Body: ${res.body}');
       
       return _handle(res, (b) => Usuario.fromJson(b));
     } catch (e) {
-      print('❌ Error en API: $e');
+      debugPrint('❌ Error en API: $e');
       return _catch(e);
     }
   }
@@ -151,8 +152,8 @@ class ApiService {
                 nombreUsuario: usuarioApi.nombreUsuario,
                 email: usuarioApi.email,
                 password: password,
-                preguntaSeguridad: usuarioApi.preguntaSeguridad ?? '',
-                respuestaSeguridad: usuarioApi.respuestaSeguridad ?? '',
+                preguntaSeguridad: usuarioApi.preguntaSeguridad,
+                respuestaSeguridad: usuarioApi.respuestaSeguridad,
                 edad: usuarioApi.edad,
                 ciudad: usuarioApi.ciudad,
                 genero: usuarioApi.genero,
@@ -463,7 +464,7 @@ class ApiService {
     }
   }
 
-  Future<ApiResult<Reto>> completarReto(int retoId) async {
+  Future<ApiResult<Reto>> completarReto(String retoId) async {
     try {
       final res = await http
           .patch(_uri('/retos/$retoId/completar'), headers: _headers)
@@ -574,7 +575,7 @@ class ApiService {
     }
   }
 
-  Future<ApiResult<Recordatorio>> marcarRecordatorioVisto(int id) async {
+  Future<ApiResult<Recordatorio>> marcarRecordatorioVisto(String id) async {
     try {
       final res = await http
           .patch(_uri('/recordatorios/$id/marcar-visto'), headers: _headers)
@@ -584,8 +585,8 @@ class ApiService {
       return _catch(e);
     }
   }
-
-  Future<ApiResult<bool>> eliminarRecordatorio(int id) async {
+  
+  Future<ApiResult<bool>> eliminarRecordatorio(String id) async {
     try {
       final res = await http
           .delete(_uri('/recordatorios/$id'), headers: _headers)

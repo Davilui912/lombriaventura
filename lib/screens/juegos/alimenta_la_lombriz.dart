@@ -313,12 +313,14 @@ final List<Map<String, dynamic>> _comidasMalas = [
     );
   }
 
-  Future<bool> _onWillPop() async {
+  Future<void> _confirmarSalida() async {
+    // Si no hay juego activo o ya terminó, salir directo
     if (!_juegoIniciado || _gameOver || _victoria) {
-      _musica.detener(); // Detenemos la música si sale antes de jugar
-      return true;
+      _musica.detener();
+      if (mounted) Navigator.pop(context);
+      return;
     }
-    
+
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -336,9 +338,9 @@ final List<Map<String, dynamic>> _comidasMalas = [
     );
 
     if (result == true) {
-      _musica.detener(); // Detenemos la música si confirma la salida
+      _musica.detener();
+      if (mounted) Navigator.pop(context);
     }
-    return result ?? false;
   }
 
   @override
@@ -366,15 +368,21 @@ final List<Map<String, dynamic>> _comidasMalas = [
 
   @override
   Widget build(BuildContext context) {
-    if (_cargandoPersonaje) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_cargandoPersonaje) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
-    return WillPopScope(
-      onWillPop: _onWillPop,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _confirmarSalida();
+      },
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppTheme.verde,
-          leading: BackButton(onPressed: () async {
-            if (await _onWillPop()) Navigator.pop(context);
+          leading: BackButton(onPressed: () {
+            _confirmarSalida();
           }),
           title: Text('${_config.emoji} ${_config.nombre}', style: const TextStyle(fontSize: 16)),
         ),
@@ -382,70 +390,99 @@ final List<Map<String, dynamic>> _comidasMalas = [
           decoration: const BoxDecoration(
             image: DecorationImage(image: AssetImage('assets/images/fondo.png'), fit: BoxFit.cover),
           ),
-          child: _mostrandoInstrucciones 
-          ? Center(
-              child: Card(
-                margin: const EdgeInsets.all(20),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('📖 Instrucciones', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 15),
-                      const Text('1. Arrastra a la lombriz para comer los alimentos buenos.\n2. ¡Evita comer aparatos electrónicos!\n3. Gana puntos antes de que desaparezcan.', textAlign: TextAlign.center),
-                      const SizedBox(height: 20),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppTheme.verde, padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15)),
-                        onPressed: _iniciarJuego,
-                        child: const Text('▶️ JUGAR', style: TextStyle(fontSize: 18, color: Colors.white)),
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            )
-          : Stack(
-              children: [
-                if (_juegoIniciado) Positioned(
-                  left: _lombrizX, top: _lombrizY,
-                  child: GestureDetector(
-                    onPanUpdate: _moverLombriz,
-                    child: LombrizConAccesorio(size: 100, accesorioId: _accesorioEquipado),
-                  ),
-                ),
-                if (_comida1Visible) Positioned(
-                  left: _comida1X, top: _comida1Y,
-                  child: _construirComida(_comida1Data['emoji']),
-                ),
-                if (_comida2Visible) Positioned(
-                  left: _comida2X, top: _comida2Y,
-                  child: _construirComida(_comida2Data['emoji']),
-                ),
-                Positioned(
-                  top: 20, left: 20, right: 20,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-                        child: Text('Puntos: ${_puntuacion.toInt()} / ${_config.puntosParaGanar}', style: const TextStyle(fontWeight: FontWeight.bold)),
+          child: _mostrandoInstrucciones
+              ? Center(
+                  child: Card(
+                    margin: const EdgeInsets.all(20),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('📖 Instrucciones', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 15),
+                          const Text(
+                            '1. Arrastra a la lombriz para comer los alimentos buenos.\n2. ¡Evita comer aparatos electrónicos!\n3. Gana puntos antes de que desaparezcan.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 20),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.verde,
+                              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                            ),
+                            onPressed: _iniciarJuego,
+                            child: const Text('▶️ JUGAR', style: TextStyle(fontSize: 18, color: Colors.white)),
+                          ),
+                        ],
                       ),
-                      Container(
-                        width: 100, height: 10,
-                        decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(5)),
-                        child: FractionallySizedBox(
-                          alignment: Alignment.centerLeft,
-                          widthFactor: (_tiempoComidaRestante / _config.tiempoVisibleComida).clamp(0.0, 1.0),
-                          child: Container(decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(5))),
-                        ),
-                      )
-                    ],
+                    ),
                   ),
                 )
-              ],
-            ),
+              : Stack(
+                  children: [
+                    if (_juegoIniciado)
+                      Positioned(
+                        left: _lombrizX,
+                        top: _lombrizY,
+                        child: GestureDetector(
+                          onPanUpdate: _moverLombriz,
+                          child: LombrizConAccesorio(size: 100, accesorioId: _accesorioEquipado),
+                        ),
+                      ),
+                    if (_comida1Visible)
+                      Positioned(
+                        left: _comida1X,
+                        top: _comida1Y,
+                        child: _construirComida(_comida1Data['emoji']),
+                      ),
+                    if (_comida2Visible)
+                      Positioned(
+                        left: _comida2X,
+                        top: _comida2Y,
+                        child: _construirComida(_comida2Data['emoji']),
+                      ),
+                    Positioned(
+                      top: 20,
+                      left: 20,
+                      right: 20,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              'Puntos: ${_puntuacion.toInt()} / ${_config.puntosParaGanar}',
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          Container(
+                            width: 100,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            child: FractionallySizedBox(
+                              alignment: Alignment.centerLeft,
+                              widthFactor: (_tiempoComidaRestante / _config.tiempoVisibleComida).clamp(0.0, 1.0),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

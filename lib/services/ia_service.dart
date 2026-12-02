@@ -1,12 +1,12 @@
-import 'package:flutter/services.dart';
+//import 'package:flutter/services.dart';
 
 class IaService {
-  String _manualCompleto = '';
+//  String _manualCompleto = '';
   
   static int _preguntasHoy = 0;
   static String _ultimaFecha = '';
   
-  IaService() {
+/*  IaService() {
     _cargarManual();
   }
   
@@ -16,7 +16,7 @@ class IaService {
     } catch (e) {
       _manualCompleto = '';
     }
-  }
+  }*/
   
   bool _puedePreguntarHoy() {
     final hoy = DateTime.now().toString().substring(0, 10);

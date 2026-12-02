@@ -56,10 +56,12 @@ class AnuncioService {
             if (ctx.mounted) Navigator.pop(ctx);
           }
 
-          return WillPopScope(
-            onWillPop: () async {
-              cerrarAnuncio();
-              return true;
+          return PopScope(
+            canPop: false, //bloquea el pop automático
+            onPopInvokedWithResult: (didPop, result) {
+              if (didPop) return;
+              cerrarAnuncio(); //cierra el anuncio manualmente
+              Navigator.pop(ctx);
             },
             child: Dialog(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

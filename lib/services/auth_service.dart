@@ -2,6 +2,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'api_service.dart';
 import 'sync_service.dart';
 import '../models/api_models.dart';
+import 'package:flutter/foundation.dart';
 
 class AuthService {
   final ApiService _api = ApiService();
@@ -44,7 +45,8 @@ class AuthService {
       }
       return null;
     } catch (e) {
-      print('❌ Error obteniendo usuario de Hive: $e');
+      
+      debugPrint('❌ Error obteniendo usuario de Hive: $e');
       return null;
     }
   }

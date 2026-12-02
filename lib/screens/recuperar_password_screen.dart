@@ -3,7 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../config/theme.dart';
 import 'login_screen.dart';
 import '../services/api_service.dart';
-import '../models/api_models.dart';
+//import '../models/api_models.dart';
 import '../services/sync_service.dart';
 
 class RecuperarPasswordScreen extends StatefulWidget {
@@ -57,14 +57,14 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
       final usuariosBox = await Hive.openBox('usuarios');
       final listaUsuarios = usuariosBox.get('lista', defaultValue: <Map<String, dynamic>>[]);
       
-      print('📦 Buscando en Hive: $usuario');
+      debugPrint('📦 Buscando en Hive: $usuario');
       
       for (var item in listaUsuarios) {
         if (item['nombre_usuario'] == usuario) {
           usuarioEncontrado = item;
           uidEncontrado = item['uid'];
           preguntaSeguridad = item['pregunta_seguridad'];
-          print('  Encontrado en Hive: pregunta=$preguntaSeguridad');
+          debugPrint('Encontrado en Hive: pregunta=$preguntaSeguridad');
           break;
         }
       }
@@ -72,22 +72,22 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
       //   2. Si NO está en Hive, buscar en API
       if (usuarioEncontrado == null) {
         if (await _syncService.tieneInternet()) {
-          print('🌐 Buscando usuario en API: $usuario');
+          debugPrint('🌐 Buscando usuario en API: $usuario');
           
           try {
             final result = await _apiService.obtenerUsuario(usuario);
             
             if (result.ok && result.data != null) {
               final user = result.data!;
-              print('  Usuario encontrado en API: ${user.nombreUsuario}');
-              print('  Pregunta de seguridad en API: ${user.preguntaSeguridad}');
+              debugPrint('Usuario encontrado en API: ${user.nombreUsuario}');
+              debugPrint('Pregunta de seguridad en API: ${user.preguntaSeguridad}');
               
               usuarioEncontrado = {
                 'uid': user.uid,
                 'nombre': user.nombre,
                 'nombre_usuario': user.nombreUsuario,
                 'email': user.email,
-                'password': user.password ?? '',
+                'password': user.password,
                 'pregunta_seguridad': user.preguntaSeguridad,
                 'respuesta_seguridad': user.respuestaSeguridad,
                 'edad': user.edad,
@@ -100,9 +100,9 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
               
               //   Guardar en Hive para futuras consultas
               final listaActualizada = List<Map<String, dynamic>>.from(listaUsuarios);
-              listaActualizada.add(usuarioEncontrado!);
+              listaActualizada.add(usuarioEncontrado);
               await usuariosBox.put('lista', listaActualizada);
-              print('  Usuario sincronizado de API a Hive');
+              debugPrint('Usuario sincronizado de API a Hive');
             } else {
               setState(() {
                 _errorMessage = 'No existe una cuenta con este usuario';
@@ -111,7 +111,7 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
               return;
             }
           } catch (e) {
-            print('❌ Error en API: $e');
+            debugPrint('Error en API: $e');
             setState(() {
               _errorMessage = 'Error al buscar usuario: $e';
               _isLoading = false;
@@ -128,12 +128,12 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
       }
 
       //   3. Si encontramos el usuario, mostrar la pregunta de seguridad
-      if (usuarioEncontrado != null && uidEncontrado != null) {
+      if (uidEncontrado != null) {
         _uidUsuario = uidEncontrado;
         _preguntaSeguridad = preguntaSeguridad;
         
-        print('  UID: $_uidUsuario');
-        print('  Pregunta de seguridad: $_preguntaSeguridad');
+        debugPrint('UID: $_uidUsuario');
+        debugPrint('Pregunta de seguridad: $_preguntaSeguridad');
         
         //   Verificar si tiene pregunta de seguridad
         if (_preguntaSeguridad == null || _preguntaSeguridad!.isEmpty) {
@@ -157,7 +157,7 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
       }
       
     } catch (e) {
-      print('❌ Error en verificación: $e');
+      debugPrint('❌ Error en verificación: $e');
       setState(() {
         _errorMessage = 'Error al verificar: $e';
         _isLoading = false;
@@ -193,7 +193,7 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
       for (var item in listaUsuarios) {
         if (item['uid'] == _uidUsuario) {
           respuestaGuardada = item['respuesta_seguridad'];
-          print('🔍 Respuesta guardada en Hive: $respuestaGuardada');
+          debugPrint('🔍 Respuesta guardada en Hive: $respuestaGuardada');
           break;
         }
       }
@@ -201,12 +201,12 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
       // Si está en Hive, verificar localmente
       if (respuestaGuardada != null) {
         respuestaCorrecta = respuesta.toLowerCase() == respuestaGuardada.toLowerCase();
-        print('📝 Comparando: $respuesta == $respuestaGuardada -> $respuestaCorrecta');
+        debugPrint('📝 Comparando: $respuesta == $respuestaGuardada -> $respuestaCorrecta');
       }
       
       //   2. Si no está en Hive o la respuesta es incorrecta, verificar en API
       if (!respuestaCorrecta && await _syncService.tieneInternet()) {
-        print('🌐 Verificando respuesta en API...');
+        debugPrint('🌐 Verificando respuesta en API...');
         
         try {
           final result = await _apiService.verificarSeguridad(
@@ -216,12 +216,12 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
           
           if (result.ok) {
             respuestaCorrecta = true;
-            print('  Respuesta verificada en API');
+            debugPrint('Respuesta verificada en API');
           } else {
-            print('❌ Respuesta incorrecta en API: ${result.error}');
+            debugPrint('Respuesta incorrecta en API: ${result.error}');
           }
         } catch (e) {
-          print('⚠️ Error en API: $e');
+          debugPrint('⚠️ Error en API: $e');
         }
       }
       
@@ -238,7 +238,7 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
       }
       
     } catch (e) {
-      print('❌ Error en verificación: $e');
+      debugPrint('Error en verificación: $e');
       setState(() {
         _errorMessage = 'Error al verificar respuesta: $e';
         _isLoading = false;
@@ -278,7 +278,7 @@ class _RecuperarPasswordScreenState extends State<RecuperarPasswordScreen> {
       
       if (encontrado) {
         await usuariosBox.put('lista', listaUsuarios);
-        print('  Contraseña actualizada en Hive');
+        debugPrint('Contraseña actualizada en Hive');
       }
       
       if (mounted) {

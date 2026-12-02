@@ -1,4 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 class ActividadService {
   static const String _boxName = 'actividad';
@@ -56,7 +57,7 @@ class ActividadService {
 
     if (rachaActual > recordActual) {
       await box.put(_recordKey, rachaActual);
-      print('🏆 ¡Nuevo récord! $rachaActual días');
+      debugPrint('🏆 ¡Nuevo récord! $rachaActual días');
     }
   }
 

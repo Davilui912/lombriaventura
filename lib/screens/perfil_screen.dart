@@ -177,6 +177,9 @@ class _PerfilScreenState extends State<PerfilScreen> {
     setState(() {
       _fotoPerfil = ruta;
     });
+
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('  Foto de perfil actualizada'),
@@ -191,6 +194,8 @@ class _PerfilScreenState extends State<PerfilScreen> {
     setState(() {
       _fotoPerfil = null;
     });
+    if (!mounted) return;
+    
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Foto de perfil eliminada'),

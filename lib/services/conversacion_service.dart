@@ -1,5 +1,6 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/conversacion.dart';
+import 'package:flutter/foundation.dart';
 
 class ConversacionService {
   static ConversacionService? _instance;
@@ -22,7 +23,7 @@ class ConversacionService {
   Future<void> _init() async {
     _box = await Hive.openBox<Conversacion>('conversaciones');
     _isInitialized = true;
-    print('  ConversacionService inicializado correctamente');
+    debugPrint('ConversacionService inicializado correctamente');
   }
   
   // Asegurar que el box esté listo
@@ -43,10 +44,10 @@ class ConversacionService {
   // Guardar conversación
   Future<void> guardarConversacion(Conversacion conversacion) async {
     await _ensureInitialized();
-    print('Guardando conversación: ${conversacion.id}');
-    print('Mensajes: ${conversacion.mensajes.length}');
+    debugPrint('Guardando conversación: ${conversacion.id}');
+    debugPrint('Mensajes: ${conversacion.mensajes.length}');
     await _box.put(conversacion.id, conversacion);
-    print('  Guardado exitoso');
+    debugPrint('Guardado exitoso');
   }
   
   // Eliminar conversación

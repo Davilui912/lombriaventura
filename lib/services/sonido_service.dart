@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 class SonidoService {
   static final SonidoService _instance = SonidoService._internal();
@@ -11,7 +12,7 @@ class SonidoService {
     try {
       await _player.play(AssetSource('audio/$archivo'));
     } catch (e) {
-      print('❌ Error reproduciendo sonido: $e');
+      debugPrint('❌ Error reproduciendo sonido: $e');
     }
   }
 
